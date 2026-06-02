@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Front & Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: #1f2833;
+            --text-main: #ffffff;
+            --text-muted: #c5a1ff;
+            --accent-glow: #8a2be2;
+            --accent-cyan: #00f2fe;
+            --panel-bg: rgba(31, 40, 51, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient background glow effects */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            filter: blur(150px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+        body::before { top: -50px; left: -50px; }
+        body::after { bottom: 100px; right: -50px; background: var(--accent-cyan); }
+
+        /* Main Container */
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin: auto;
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        /* Store Card Hub */
+        .store-card {
+            background: rgba(31, 40, 51, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 50px 40px;
+            border-radius: 24px;
+            box-shadow: 0 0 40px rgba(138, 43, 226, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .store-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 50px rgba(138, 43, 226, 0.45), 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+
+        #store-name {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(45deg, #ffffff, var(--text-muted), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.3);
+        }
+
+        #store-intro {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e0e0e0;
+            margin-bottom: 35px;
+            font-weight: 300;
+        }
+
+        .info-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            margin: 30px 0;
+        }
+
+        /* Location Section */
+        .location-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            margin-bottom: 40px;
+            font-size: 1.05rem;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        /* Social Media Icons */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .social-btn.instagram:hover {
+            background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285AEB 90%);
+            box-shadow: 0 0 20px rgba(214, 36, 159, 0.6);
+            transform: scale(1.15);
+        }
+
+        .social-btn.facebook:hover {
+            background: #1877F2;
+            box-shadow: 0 0 20px rgba(24, 119, 242, 0.6);
+            transform: scale(1.15);
+        }
+
+        .social-btn.whatsapp:hover {
+            background: #25D366;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.6);
+            transform: scale(1.15);
+        }
+
+        /* Predefined Logo Custom Button Hover Colors & Explicit Icon Sizing */
+        .social-btn i {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .social-btn.logo-tiktok:hover { background: #000000; box-shadow: 0 0 20px rgba(254, 44, 85, 0.6); transform: scale(1.15); color: #fe2c55; }
+        .social-btn.logo-youtube:hover { background: #FF0000; box-shadow: 0 0 20px rgba(255, 0, 0, 0.6); transform: scale(1.15); color: #fff; }
+        .social-btn.logo-snapchat:hover { background: #FFFC00; box-shadow: 0 0 20px rgba(255, 252, 0, 0.6); transform: scale(1.15); color: #000000; }
+        .social-btn.logo-x-twitter:hover { background: #000000; box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); transform: scale(1.15); color: #fff; }
+        .social-btn.logo-linkedin:hover { background: #0077B5; box-shadow: 0 0 20px rgba(0, 119, 181, 0.6); transform: scale(1.15); color: #fff; }
+        .social-btn.logo-pinterest:hover { background: #E60023; box-shadow: 0 0 20px rgba(230, 0, 35, 0.6); transform: scale(1.15); color: #fff; }
+        .social-btn.logo-threads:hover { background: #000000; box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); transform: scale(1.15); color: #fff; }
+        .social-btn.logo-discord:hover { background: #5865F2; box-shadow: 0 0 20px rgba(88, 101, 242, 0.6); transform: scale(1.15); color: #fff; }
+        .social-btn.logo-telegram:hover { background: #24A1DE; box-shadow: 0 0 20px rgba(36, 161, 222, 0.6); transform: scale(1.15); color: #fff; }
+
+        /* Custom Dynamic PNG Button Styling */
+        .social-btn.custom-upload-btn:hover {
+            background: linear-gradient(45deg, var(--accent-glow), var(--accent-cyan));
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+            transform: scale(1.15);
+        }
+
+        .social-btn.custom-upload-btn img {
+            width: 55%;
+            height: 55%;
+            object-fit: contain;
+        }
+
+        /* Interactive Credits Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 2px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        footer .brand-link {
+            color: var(--accent-cyan);
+            text-decoration: none;
+            text-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        footer .brand-link:hover {
+            color: #ffffff;
+            text-shadow: 0 0 15px var(--accent-cyan), 0 0 5px #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Floating Admin Trigger Button */
+        .admin-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(31, 40, 51, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .admin-trigger:hover {
+            color: #fff;
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* Control Panel Overlay Modal */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 12, 16, 0.9);
+            backdrop-filter: blur(15px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .panel-content {
+            background: var(--card-bg);
+            border: 2px solid var(--accent-glow);
+            box-shadow: 0 0 40px rgba(138, 43, 226, 0.5);
+            width: 100%;
+            max-width: 550px;
+            border-radius: 20px;
+            padding: 35px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .panel-content h2 {
+            margin-bottom: 25px;
+            font-weight: 800;
+            color: #fff;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-sizing: border-box;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .form-group select option {
+            background: var(--card-bg);
+            color: #fff;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border: 1px dashed rgba(255,255,255,0.2);
+            cursor: pointer;
+        }
+        
+        .preview-box {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-box img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            object-fit: contain;
+            display: none;
+        }
+
+        .preview-box .icon-preview-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+        }
+
+        /* Dynamic Buttons List style inside Dashboard */
+        .custom-items-list {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .custom-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.03);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .custom-item-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .custom-item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .custom-item-info img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            object-fit: contain;
+        }
+
+        .custom-item-info i {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--accent-cyan);
+        }
+
+        .custom-item-info span {
+            font-size: 0.85rem;
+            color: #e0e0e0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-delete-item {
+            background: #ff4a4a;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-delete-item:hover {
+            background: #ff2a2a;
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-save {
+            background: linear-gradient(45deg, var(--accent-glow), #4b0082);
+            color: white;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
+        }
+        .btn-save:hover {
+            box-shadow: 0 0 25px rgba(138, 43, 226, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .btn-close {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+        .btn-close:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #ff4a4a;
+            color: #ff4a4a;
+        }
+
+        /* Password Auth Screen inside Panel */
+        #auth-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+        #management-fields {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <main class="store-card">
+            <h1 id="store-name">Loading Store...</h1>
+            <p id="store-intro">Setting up details.</p>
+            
+            <div class="info-divider"></div>
+            
+            <div class="location-box">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="store-location">Fetching location...</span>
+            </div>
+
+            <div class="social-links" id="social-container">
+                <a href="#" id="link-instagram" target="_blank" class="social-btn instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" id="link-facebook" target="_blank" class="social-btn facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" id="link-whatsapp" target="_blank" class="social-btn whatsapp"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+        </main>
+    </div>
+
+    <footer>
+        Powered By <a href="https://www.instagram.com/goatceoagency" target="_blank" class="brand-link">GoatsCeo Production</a>
+    </footer>
+
+    <button class="admin-trigger" onclick="openAdminPanel()"><i class="fa-solid fa-gear"></i> Admin</button>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="panel-content">
+            <h2>Control Panel</h2>
+            
+            <div id="auth-section">
+                <div class="form-group">
+                    <label for="admin-password">Enter Master Secure Password</label>
+                    <input type="password" id="admin-password" placeholder="••••••••••••••••">
+                </div>
+                <div class="panel-actions">
+                    <button class="btn btn-save" onclick="verifyPassword()">Unlock System</button>
+                    <button class="btn btn-close" onclick="closeAdminPanel()">Exit</button>
+                </div>
+            </div>
+
+            <div id="management-fields">
+                <div class="form-group">
+                    <label for="edit-name">Store Name</label>
+                    <input type="text" id="edit-name">
+                </div>
+                <div class="form-group">
+                    <label for="edit-intro">Introduction</label>
+                    <textarea id="edit-intro" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-location">Localization (Address/City)</label>
+                    <input type="text" id="edit-location">
+                </div>
+                <div class="form-group">
+                    <label for="edit-instagram">Instagram URL</label>
+                    <input type="url" id="edit-instagram" placeholder="https://instagram.com/username">
+                </div>
+                <div class="form-group">
+                    <label for="edit-facebook">Facebook URL</label>
+                    <input type="url" id="edit-facebook" placeholder="https://facebook.com/page">
+                </div>
+                <div class="form-group">
+                    <label for="edit-whatsapp">WhatsApp Link / Number</label>
+                    <input type="text" id="edit-whatsapp" placeholder="https://wa.me/yournumber">
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1); margin: 25px 0;">
+                <h3 style="font-size: 1rem; color: var(--accent-cyan); text-transform: uppercase; margin-bottom: 15px;">Manage Custom Buttons</h3>
+
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); display:block; margin-bottom:8px; text-transform:uppercase;">Current Custom Buttons</label>
+                <div class="custom-items-list" id="admin-custom-list">
+                    </div>
+
+                <div style="background: rgba(0,0,0,0.15); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                    <h4 style="font-size: 0.85rem; color: #fff; margin-bottom: 12px; text-transform: uppercase;">Create New Button</h4>
+                    
+                    <div class="form-group">
+                        <label for="edit-button-type">Icon Source Type</label>
+                        <select id="edit-button-type" onchange="toggleIconSourceType()">
+                            <option value="preset">Select From Control Panel Pre-sets</option>
+                            <option value="upload">Upload Custom PNG Image File</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="preset-select-group">
+                        <label for="edit-custom-preset">Choose Logo Icon</label>
+                        <select id="edit-custom-preset" onchange="previewPresetIcon()">
+                            <option value="fa-brands fa-tiktok" data-class="logo-tiktok">TikTok</option>
+                            <option value="fa-brands fa-youtube" data-class="logo-youtube">YouTube</option>
+                            <option value="fa-brands fa-snapchat" data-class="logo-snapchat">Snapchat</option>
+                            <option value="fa-brands fa-x-twitter" data-class="logo-x-twitter">X (formerly Twitter)</option>
+                            <option value="fa-brands fa-linkedin-in" data-class="logo-linkedin">LinkedIn</option>
+                            <option value="fa-brands fa-pinterest-p" data-class="logo-pinterest">Pinterest</option>
+                            <option value="fa-brands fa-threads" data-class="logo-threads">Threads</option>
+                            <option value="fa-brands fa-discord" data-class="logo-discord">Discord</option>
+                            <option value="fa-brands fa-telegram" data-class="logo-telegram">Telegram</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="upload-file-group" style="display: none;">
+                        <label for="edit-custom-file">Upload PNG Icon</label>
+                        <input type="file" id="edit-custom-file" accept="image/png" onchange="previewImage(this)">
+                    </div>
+
+                    <div class="preview-box">
+                        <img id="custom-img-preview" src="" alt="Preview">
+                        <div id="custom-icon-preview" class="icon-preview-placeholder"></div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 5px;">
+                        <label for="edit-custom-url">Button Link URL</label>
+                        <input type="url" id="edit-custom-url" placeholder="https://yourcustomlink.com">
+                    </div>
+                    <button type="button" class="btn btn-save" style="padding: 8px; font-size: 0.85rem; margin-top: 10px; width: auto; flex: none; display: inline-block;" onclick="addNewCustomButtonObject()">+ Add to List</button>
+                </div>
+
+                <div class="panel-actions">
+                    <button class="btn btn-save" onclick="saveStoreData()">Save Changes</button>
+                    <button class="btn btn-close" onclick="closeAdminPanel()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_PASSWORD = "GoatsCeoProductionSystemSecureKey2026##!!";
+
+        let currentUploadedBase64 = "";
+        let workingCustomButtonsArray = [];
+
+        const defaultData = {
+            name: "UCHIHA HQ",
+            intro: "Welcome to the ultimate digital domain. We curate premium aesthetics, next-gen assets, and exceptional designs crafted carefully for elite creators.",
+            location: "Sidi Bel Abbès, Algeria",
+            instagram: "https://instagram.com",
+            facebook: "https://facebook.com",
+            whatsapp: "https://wa.me/",
+            customButtonsList: []
+        };
+
+        function initializeStore() {
+            let storeData = JSON.parse(localStorage.getItem('store_profile_data'));
+            if (!storeData) {
+                localStorage.setItem('store_profile_data', JSON.stringify(defaultData));
+                storeData = defaultData;
+            }
+
+            document.getElementById('store-name').innerText = storeData.name;
+            document.getElementById('store-intro').innerText = storeData.intro;
+            document.getElementById('store-location').innerText = storeData.location;
+            document.getElementById('link-instagram').href = storeData.instagram || '#';
+            document.getElementById('link-facebook').href = storeData.facebook || '#';
+            document.getElementById('link-whatsapp').href = storeData.whatsapp || '#';
+
+            const cleanCustomElements = document.querySelectorAll('.custom-upload-btn, .custom-preset-btn');
+            cleanCustomElements.forEach(btn => btn.remove());
+
+            const buttonsList = storeData.customButtonsList || [];
+            const container = document.getElementById('social-container');
+
+            buttonsList.forEach((btnData) => {
+                const newBtn = document.createElement('a');
+                newBtn.href = btnData.url;
+                newBtn.target = '_blank';
+                
+                if(btnData.type === 'preset') {
+                    newBtn.className = `social-btn custom-preset-btn ${btnData.hoverClass || ''}`;
+                    const iconElement = document.createElement('i');
+                    iconElement.className = btnData.iconClass;
+                    newBtn.appendChild(iconElement);
+                } else {
+                    newBtn.className = 'social-btn custom-upload-btn';
+                    const imgElement = document.createElement('img');
+                    imgElement.src = btnData.imgBase64;
+                    imgElement.alt = "Icon";
+                    newBtn.appendChild(imgElement);
+                }
+                
+                container.appendChild(newBtn);
+            });
+        }
+
+        function openAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'flex';
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('management-fields').style.display = 'none';
+            document.getElementById('admin-password').value = '';
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function verifyPassword() {
+            const enteredPass = document.getElementById('admin-password').value;
+            if (enteredPass === MASTER_PASSWORD) {
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('management-fields').style.display = 'block';
+                
+                const currentData = JSON.parse(localStorage.getItem('store_profile_data'));
+                document.getElementById('edit-name').value = currentData.name;
+                document.getElementById('edit-intro').value = currentData.intro;
+                document.getElementById('edit-location').value = currentData.location;
+                document.getElementById('edit-instagram').value = currentData.instagram;
+                document.getElementById('edit-facebook').value = currentData.facebook;
+                document.getElementById('edit-whatsapp').value = currentData.whatsapp;
+                
+                workingCustomButtonsArray = currentData.customButtonsList ? [...currentData.customButtonsList] : [];
+                
+                toggleIconSourceType();
+                renderAdminButtonsListUI();
+            } else {
+                alert("Access Denied: Invalid High-Security Key Configuration.");
+            }
+        }
+
+        // Toggles configuration panel forms
+        function toggleIconSourceType() {
+            const type = document.getElementById('edit-button-type').value;
+            if(type === 'preset') {
+                document.getElementById('preset-select-group').style.display = 'block';
+                document.getElementById('upload-file-group').style.display = 'none';
+                document.getElementById('custom-img-preview').style.display = 'none';
+                previewPresetIcon();
+            } else {
+                document.getElementById('preset-select-group').style.display = 'none';
+                document.getElementById('upload-file-group').style.display = 'block';
+                document.getElementById('custom-icon-preview').style.display = 'none';
+                if(currentUploadedBase64) {
+                    document.getElementById('custom-img-preview').style.display = 'block';
+                }
+            }
+        }
+
+        // Previews Font Awesome Icon Vector dynamic node within selector box
+        function previewPresetIcon() {
+            const select = document.getElementById('edit-custom-preset');
+            const iconClass = select.value;
+            const previewBox = document.getElementById('custom-icon-preview');
+            previewBox.innerHTML = `<i class="${iconClass}"></i>`;
+            previewBox.style.display = 'flex';
+        }
+
+        function previewImage(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUploadedBase64 = e.target.result;
+                    const previewImg = document.getElementById('custom-img-preview');
+                    previewImg.src = currentUploadedBase64;
+                    previewImg.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearNewButtonFormFields() {
+            currentUploadedBase64 = "";
+            document.getElementById('edit-custom-file').value = '';
+            document.getElementById('edit-custom-url').value = '';
+            document.getElementById('custom-img-preview').style.display = 'none';
+            document.getElementById('custom-img-preview').src = '';
+            previewPresetIcon();
+        }
+
+        function addNewCustomButtonObject() {
+            const type = document.getElementById('edit-button-type').value;
+            const linkUrl = document.getElementById('edit-custom-url').value.trim();
+
+            if (!linkUrl) {
+                alert("Please input a valid target link URL.");
+                return;
+            }
+
+            if(type === 'preset') {
+                const select = document.getElementById('edit-custom-preset');
+                const iconClass = select.value;
+                const hoverClass = select.options[select.selectedIndex].getAttribute('data-class');
+                const logoName = select.options[select.selectedIndex].text;
+
+                workingCustomButtonsArray.push({
+                    type: 'preset',
+                    iconClass: iconClass,
+                    hoverClass: hoverClass,
+                    logoName: logoName,
+                    url: linkUrl
+                });
+            } else {
+                if (!currentUploadedBase64) {
+                    alert("Please select and upload a PNG icon first.");
+                    return;
+                }
+                workingCustomButtonsArray.push({
+                    type: 'upload',
+                    imgBase64: currentUploadedBase64,
+                    url: linkUrl
+                });
+            }
+
+            renderAdminButtonsListUI();
+            clearNewButtonFormFields();
+        }
+
+        function deleteCustomButtonObject(index) {
+            workingCustomButtonsArray.splice(index, 1);
+            renderAdminButtonsListUI();
+        }
+
+        function renderAdminButtonsListUI() {
+            const listWrapper = document.getElementById('admin-custom-list');
+            listWrapper.innerHTML = '';
+
+            if (workingCustomButtonsArray.length === 0) {
+                listWrapper.innerHTML = '<div style="color: rgba(255,255,255,0.3); font-size:0.85rem; padding: 5px; text-align:center;">No custom buttons configured yet.</div>';
+                return;
+            }
+
+            workingCustomButtonsArray.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'custom-item-row';
+
+                let visualIndicator = '';
+                if(item.type === 'preset') {
+                    visualIndicator = `<i class="${item.iconClass}"></i><span><b>${item.logoName}</b>: ${item.url}</span>`;
+                } else {
+                    visualIndicator = `<img src="${item.imgBase64}" alt="Icon Item"><span>${item.url}</span>`;
+                }
+
+                row.innerHTML = `
+                    <div class="custom-item-info">
+                        ${visualIndicator}
+                    </div>
+                    <button type="button" class="btn-delete-item" onclick="deleteCustomButtonObject(${index})">Delete</button>
+                `;
+                listWrapper.appendChild(row);
+            });
+        }
+
+        function saveStoreData() {
+            const updatedData = {
+                name: document.getElementById('edit-name').value,
+                intro: document.getElementById('edit-intro').value,
+                location: document.getElementById('edit-location').value,
+                instagram: document.getElementById('edit-instagram').value,
+                facebook: document.getElementById('edit-facebook').value,
+                whatsapp: document.getElementById('edit-whatsapp').value,
+                customButtonsList: workingCustomButtonsArray
+            };
+
+            localStorage.setItem('store_profile_data', JSON.stringify(updatedData));
+            initializeStore(); 
+            closeAdminPanel();
+        }
+
+        window.onload = initializeStore;
+    </script>
+</body>
+</html>
